@@ -37,10 +37,13 @@ RUN make EMSCRIPTEN=1 -j"$(nproc)" \
  && if [ -f bin-web/psycho.data ]; then cp bin-web/psycho.data /out/; fi
 
 FROM nginx:1.27-alpine
-# Node runs the online co-op relay (server/relay.mjs) next to nginx.
+# Node runs the online co-op relay (server/relay.mjs) and the Postal sign-in
+# gate (server/postal-gate.mjs) next to nginx.
 RUN apk add --no-cache nodejs
-COPY server/relay.mjs /opt/psycho-relay/relay.mjs
+COPY server/relay.mjs server/postal-gate.mjs /opt/psycho-relay/
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+# /postal/ stays shut until entrypoint.d/20-psycho-data.sh sets up its sign-in.
+RUN printf 'deny all;\n' > /etc/nginx/postal-auth.conf
 COPY web/entrypoint.d/ /docker-entrypoint.d/
 COPY --from=build /out/ /usr/share/nginx/html/
 COPY --from=forge /out/ /usr/share/nginx/html/data/

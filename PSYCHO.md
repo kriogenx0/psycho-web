@@ -53,10 +53,18 @@ The start card lets players pick one of three editions:
   browser) with Psycho's own data (above). Internally the page still calls
   this edition `psycho`, and its in-game title cards still say Psycho.
 - **Postal** (`/postal/`): this same page and engine playing the original
-  game's own data pack, which is not ours to share. nginx serves everything
-  under `/postal/` only with the password from `PSYCHO_USER` /
-  `PSYCHO_PASSWORD` (user defaults to `postal`); without a password the
-  edition is off and the picker greys it out (`/editions.json`). At start,
+  game's own data pack, which is not ours to share, so it is for the site's
+  admin only. nginx asks `server/postal-gate.mjs` about every `/postal/`
+  request (`auth_request`), and the gate asks danceparty.games' `/auth/admin`
+  with the hub's shared session cookie (`dpg_session`, domain-wide since the
+  hub's `COOKIE_DOMAIN`). Admins (the hub's `ADMIN_USERNAMES`) get in, and an
+  admin's answer is cached for a minute; signed-out visitors go to the hub's
+  `/login` and come back afterwards; other members get "admin only". If the
+  hub can't be reached, `/postal/` stays shut. Setting: `DPG_ORIGIN` (the hub,
+  e.g. `https://danceparty.games`). `PSYCHO_USER` /
+  `PSYCHO_PASSWORD` add a password in front as well (both are then needed);
+  with neither sign-in set, `/postal/` is refused and the picker greys the
+  edition out (`/editions.json`). At start,
   `web/entrypoint.d/20-psycho-data.sh` and `30-psycho-hd.sh` fetch the private
   pack and its AI level art from `PSYCHO_DATA_URL` into
   `/usr/share/nginx/postal-data/`, outside the public web root.
