@@ -582,6 +582,17 @@ SLAG_WORKS["pylons"] = [("popout", (814, 155), (840, 218)), ("popout", (214, 685
                         ("popout", (1076, 935), (1050, 872)), ("runshoot", (300, 200), (150, 200)),
                         ("runshoot", (520, 980), (370, 980))]
 
+# Dispensers (CDispenser): reinforcements walking in where the roads leave
+# the map. ((x, y), logic, parms, max, who, weapon); logic is "timed"
+# (min, max, initial delay), "exists" (min, max delay after the last one
+# dies, initial delay) or "distance" (min, max distance to the player, check
+# every ms, initial delay).
+PINE_HOLLOW["dispensers"] = [((40, 600), "distance", (0, 450, 4000, 20000), 4, "gunner", "CMachineGunID")]
+ASH_STREET["dispensers"] = [((1240, 820), "distance", (0, 450, 4000, 20000), 4, "cop", "CPistolID"),
+                            ((40, 380), "exists", (6000, 12000, 30000, 0), 3, "swat", "CShotGunID")]
+SLAG_WORKS["dispensers"] = [((40, 230), "distance", (0, 450, 4000, 20000), 4, "construction", "CUziID"),
+                            ((400, 984), "exists", (6000, 12000, 30000, 0), 3, "military", "CAutoRifleID")]
+
 # The classic arsenal lying about (launchers, molotovs, mines, armour).
 MAPLE_COURT["pickups"] += [((560, 520), "launcher", 1), ((700, 640), "cocktails", 5), ((150, 940), "kevlar", 50), ((1120, 600), "napalmer", 1), ((440, 760), "mines", 3), ((980, 380), "flamer", 1), ((260, 340), "heatseekers", 3), ((900, 990), "spraycannon", 1), ((1180, 430), "backpack", 1)]
 PINE_HOLLOW["pickups"] += [((690, 820), "cocktails", 5), ((470, 420), "flamer", 1), ((1150, 170), "launcher", 1), ((960, 740), "mines", 3), ((150, 740), "kevlar", 50), ((300, 560), "napalmer", 1), ((1180, 880), "fuel", 100), ((700, 300), "spraycannon", 1)]

@@ -251,6 +251,11 @@ def write_spec(out, plan, ids):
             x, y = pts[0]
             lines.append("person %d %.1f %.1f %.1f res/logics/pylon.lgk %d" % (
                 PERSON[who], x, z_of(y), facing((x, y), (px, py)), ids[weapon]))
+    # Dispensers (CDispenser) and the person each one copies.
+    for (x, y), logic, parms, most, who, weapon in plan.get("dispensers", []):
+        x, y = nearest_walkable(terrain, x, y)
+        lines.append("dispenser %.1f %.1f %s %d %d %d %d %d %d %.1f res/logics/hostile.lgk %d" % (
+            x, z_of(y), logic, *parms, most, PERSON[who], facing((x, y), (px, py)), ids[weapon]))
     # Sentry guns (CSentry): Psycho's own maps only, the classic realm
     # builder doesn't take them.
     for (x, y), weapon, rng, delay in plan.get("sentries", []):

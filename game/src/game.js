@@ -1211,11 +1211,46 @@ export class Game {
     this.arsenal = new Arsenal(this);
     this.sentries = (realm.sentries || []).map(s => new Sentry(this, s));
     this.pylons = this.makePylons(realm.pylons || []);
+    this.dispensers = (realm.dispensers || []).map(d => ({ ...d, count: 0, last: null,
+      next: this.time + (d.logic === 'distance' ? d.parms[3] : d.parms[2]) }));
     this.stats.civilians = 0;
     this.goals = new Goals(this, mode, realm);
   }
 
   get player() { return this.dude; }
+
+  // CDispenser (dispenser.cpp): keeps making copies of a person. Timed: one
+  // every min..max ms; Exists: the next one min..max ms after the last one is
+  // dead; Distance: whenever the dude is within min..max units, checked every
+  // parms[2] ms. parms[2] / parms[3] is the initial delay.
+  updateDispensers() {
+    const now = this.time;
+    for (const d of this.dispensers) {
+      if (d.max >= 0 && d.count >= d.max) continue;
+      const delay = () => d.parms[0] + (d.parms[1] > d.parms[0] ? rnd(d.parms[1] - d.parms[0]) : 0);
+      if (d.logic === 'timed') {
+        if (now >= d.next) { this.dispense(d); d.next = now + delay(); }
+      } else if (d.logic === 'exists') {
+        if (!d.last) { if (now >= d.next) this.dispense(d); }
+        else if (d.last.counted || d.last.dead) { d.last = null; d.next = now + delay(); }
+      } else if (now >= d.next) {
+        const dude = this.nearestDude();
+        if (dude) {
+          const dist = Math.hypot(dude.x - d.x, dude.z - d.z);
+          if ((dist >= d.parms[0] || !d.parms[0]) && (dist <= d.parms[1] || !d.parms[1])) this.dispense(d);
+        }
+        d.next = now + d.parms[2];
+      }
+    }
+  }
+
+  dispense(d) {
+    const p = new Person(this, { ...d.person, x: d.x, z: d.z }, this.data.persons[d.person.type]);
+    this.people.push(p);
+    if (p.hostile) this.hostiles++;
+    d.count++; d.last = p;
+    this.hudDirty = true;
+  }
 
   // CPylon: popout and run-and-shoot pylons come in pairs (start -> next).
   makePylons(list) {
@@ -1422,6 +1457,7 @@ export class Game {
     this.traffic.update(dt);
     this.arsenal.update(dt);
     for (const t of this.sentries) t.update(dt);
+    this.updateDispensers();
     this.goals.update(dt);
     if (!this.over && this.goals.mode.id !== 0 && this.goals.ended(input.finish)) {
       this.over = this.goals.won ? 'won' : 'timeup';

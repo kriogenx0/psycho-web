@@ -301,6 +301,13 @@ def parse_realm(spec_path, ids):
                 # pylon id x z kind next-id
                 R.setdefault("pylons", []).append({"id": int(w[1]), "x": float(w[2]), "z": float(w[3]),
                                                    "kind": w[4], "nextId": int(w[5])})
+            elif w[0] == "dispenser":
+                # dispenser x z logic p0 p1 p2 p3 max type rot logic-file weapon-id
+                R.setdefault("dispensers", []).append({
+                    "x": float(w[1]), "z": float(w[2]), "logic": w[3], "parms": [int(v) for v in w[4:8]],
+                    "max": int(w[8]), "person": {"type": int(w[9]), "rot": float(w[10]),
+                                                 "logic": os.path.splitext(os.path.basename(w[11]))[0],
+                                                 "weapon": names.get(int(w[12]), "None")}})
             elif w[0] == "barrel":
                 R["barrels"].append([float(w[1]), float(w[2])])
             elif w[0] == "goal":

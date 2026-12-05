@@ -38,10 +38,8 @@ export class Goals {
     this.bases = [];
     this.flagsCaptured = 0;        // m_sFlagsCaptured: flags picked up
     this.baseCaptured = 0;         // m_sFlagbaseCaptured: flags brought home
-    this.population = game.people.length;
-    // CRealm::m_sKillsGoal for the Goal modes: everyone for Timed goal, the
-    // hostiles for Goal.
-    this.killsGoal = mode.id === 2 ? this.population : game.hostiles;
+    // CRealm::m_sKillsGoal for Goal: the hostiles there at the start.
+    this.goalKills = game.hostiles;
     if (mode.flags) this.placeFlags(realm);
   }
 
@@ -135,6 +133,11 @@ export class Goals {
       f.mesh.position.set(f.x, f.state === 'Patrol' && !f.home ? 10 : 0, f.z);
     }
   }
+
+  // m_sPopulation counts births, dispensed people included.
+  get population() { return this.game.people.length; }
+  // Timed goal: everyone; Goal: the hostiles.
+  get killsGoal() { return this.mode.id === 2 ? this.population : this.goalKills; }
 
   get deaths() { return this.game.people.filter(p => p.counted).length; }
 
