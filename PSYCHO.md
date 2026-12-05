@@ -55,13 +55,13 @@ The start card lets players pick one of three editions:
 - **Postal** (`/postal/`): this same page and engine playing the original
   game's own data pack, which is not ours to share, so it is for the site's
   admin only. nginx asks `server/postal-gate.mjs` about every `/postal/`
-  request (`auth_request`): without its session cookie the browser goes to
-  danceparty.games' `/auth/handoff`, which sends a logged-in admin (the hub's
-  `ADMIN_USERNAMES`) back to `/postal/_signin` with a 2-minute signed pass.
-  The gate checks it (signature, this site's origin, expiry, one use) and sets
-  a 12-hour `psycho_postal` cookie (HttpOnly, path `/postal/`). Settings:
-  `DPG_ORIGIN` (the hub, e.g. `https://danceparty.games`) and
-  `DPG_HANDOFF_SECRET` (the hub's `HANDOFF_SECRET`). `PSYCHO_USER` /
+  request (`auth_request`), and the gate asks danceparty.games' `/auth/admin`
+  with the hub's shared session cookie (`dpg_session`, domain-wide since the
+  hub's `COOKIE_DOMAIN`). Admins (the hub's `ADMIN_USERNAMES`) get in, and an
+  admin's answer is cached for a minute; signed-out visitors go to the hub's
+  `/login` and come back afterwards; other members get "admin only". If the
+  hub can't be reached, `/postal/` stays shut. Setting: `DPG_ORIGIN` (the hub,
+  e.g. `https://danceparty.games`). `PSYCHO_USER` /
   `PSYCHO_PASSWORD` add a password in front as well (both are then needed);
   with neither sign-in set, `/postal/` is refused and the picker greys the
   edition out (`/editions.json`). At start,

@@ -6,7 +6,7 @@
 # the site admin's sign-in (see web/nginx.conf). The data is never part of
 # the repository or the image. Psycho itself (/) always plays its own data.
 #
-#   DPG_ORIGIN / DPG_HANDOFF_SECRET  sign in with a danceparty.games admin
+#   DPG_ORIGIN                       sign in with a danceparty.games admin
 #                                    account (server/postal-gate.mjs)
 #   PSYCHO_USER / PSYCHO_PASSWORD    a password for /postal/ (user defaults to
 #                                    "postal"). With both set, both are needed.
@@ -22,12 +22,12 @@ EDITIONS=/usr/share/nginx/html/editions.json
 : > "$HTPASSWD"
 printf 'deny all;\n' > "$AUTHCONF"
 printf '{"postal":false}\n' > "$EDITIONS"
-if [ -z "$PSYCHO_PASSWORD" ] && { [ -z "$DPG_ORIGIN" ] || [ -z "$DPG_HANDOFF_SECRET" ]; }; then
-    echo "psycho: no Postal sign-in is set (DPG_ORIGIN + DPG_HANDOFF_SECRET or PSYCHO_PASSWORD), the Postal edition is off"
+if [ -z "$PSYCHO_PASSWORD" ] && [ -z "$DPG_ORIGIN" ]; then
+    echo "psycho: no Postal sign-in is set (DPG_ORIGIN or PSYCHO_PASSWORD), the Postal edition is off"
     exit 0
 fi
 : > "$AUTHCONF"
-if [ -n "$DPG_ORIGIN" ] && [ -n "$DPG_HANDOFF_SECRET" ]; then
+if [ -n "$DPG_ORIGIN" ]; then
     echo "psycho: Postal sign-in is a danceparty admin account ($DPG_ORIGIN)"
     printf 'auth_request /_postal_gate_check;\nerror_page 403 = @postal_login;\n' >> "$AUTHCONF"
 fi

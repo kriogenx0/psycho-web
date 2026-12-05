@@ -8,7 +8,7 @@
 #   PSYCHO_HD_URL  defaults to postal-hd.tar next to PSYCHO_DATA_URL;
 #                  uses the same PSYCHO_DATA_REGION / KEY_ID / SECRET.
 OUT=/usr/share/nginx/postal-data/hd
-[ -n "$PSYCHO_PASSWORD$DPG_HANDOFF_SECRET" ] || exit 0
+[ -n "$PSYCHO_PASSWORD$DPG_ORIGIN" ] || exit 0
 [ -n "$PSYCHO_DATA_URL$PSYCHO_HD_URL" ] || exit 0
 URL=${PSYCHO_HD_URL:-$(dirname "$PSYCHO_DATA_URL")/postal-hd.tar}
 TMP=/tmp/psycho-hd.tar
